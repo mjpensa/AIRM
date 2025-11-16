@@ -7,6 +7,7 @@
 // --- SVG Graphics Loading ---
 // Load SVG graphics from external files
 let footerSVG = '';
+let verticalSVG = ''; // NEW
 
 /**
  * Loads horizontal SVG graphics for the chart decorations.
@@ -18,6 +19,11 @@ async function loadSVGs() {
   try {
     const footerResponse = await fetch('/horizontal-stripe.svg');
     footerSVG = await footerResponse.text();
+
+    // --- NEW: Load vertical SVG ---
+    const verticalResponse = await fetch('/vertical-stripe.svg');
+    verticalSVG = await verticalResponse.text();
+    // --- END: NEW ---
 
     console.log('SVG graphics loaded successfully');
   } catch (error) {
@@ -33,19 +39,19 @@ async function loadSVGs() {
  * DOM ACCESS STANDARDS:
  *
  * 1. Cleanup operations (can silently fail):
- *    - Use optional chaining: element?.remove()
- *    - Example: document.getElementById('old-modal')?.remove();
+ * - Use optional chaining: element?.remove()
+ * - Example: document.getElementById('old-modal')?.remove();
  *
  * 2. Required operations (must check and handle):
- *    - Use safeGetElement() or safeQuerySelector()
- *    - Check for null and return/handle appropriately
- *    - Example:
- *      const modal = safeGetElement('required-modal', 'functionName');
- *      if (!modal) return; // or handle error
+ * - Use safeGetElement() or safeQuerySelector()
+ * - Check for null and return/handle appropriately
+ * - Example:
+ * const modal = safeGetElement('required-modal', 'functionName');
+ * if (!modal) return; // or handle error
  *
  * 3. When to use each pattern:
- *    - Optional chaining: Removing old elements, optional features
- *    - Explicit checks: Core functionality, user interactions
+ * - Optional chaining: Removing old elements, optional features
+ * - Explicit checks: Core functionality, user interactions
  */
 
 /**
@@ -158,6 +164,26 @@ function setupChart(ganttData) {
   chartWrapper.appendChild(logoImg);
   // --- END: Add BIP Logo ---
 
+  // --- NEW: Add Vertical Stripe SVG ---
+  if (verticalSVG) {
+    const encodedVerticalSVG = encodeURIComponent(verticalSVG.replace(/(\r\n|\n|\r)/gm, ""));
+
+    const verticalSvgEl = document.createElement('div');
+    // Apply all styles inline
+    verticalSvgEl.style.position = 'absolute';
+    verticalSvgEl.style.left = '0';
+    verticalSvgEl.style.top = '0';
+    verticalSvgEl.style.height = '100%';
+    verticalSvgEl.style.width = '30px'; // From SVG width
+    verticalSvgEl.style.backgroundImage = `url("data:image/svg+xml,${encodedVerticalSVG}")`;
+    verticalSvgEl.style.backgroundRepeat = 'repeat-y';
+    verticalSvgEl.style.backgroundSize = '30px auto'; // Use SVG width
+    verticalSvgEl.style.zIndex = '5'; // Above background, below logo/content
+
+    chartWrapper.appendChild(verticalSvgEl);
+  }
+  // --- END: Add Vertical Stripe SVG ---
+
   // Add Title (from data)
   const titleEl = document.createElement('div');
   titleEl.className = 'gantt-title';
@@ -170,8 +196,8 @@ function setupChart(ganttData) {
 
   // --- Dynamic Grid Columns ---
   const numCols = ganttData.timeColumns.length;
-  // --- MODIFICATION: Increased min-width from 220px to 330px (50% wider) ---
-  gridEl.style.gridTemplateColumns = `minmax(330px, 1.5fr) repeat(${numCols}, 1fr)`;
+  // --- MODIFICATION: Increased min-width to 400px and increased fr to 1.8 (20% wider) for better text readability ---
+  gridEl.style.gridTemplateColumns = `minmax(400px, 1.8fr) repeat(${numCols}, 1fr)`;
 
   // --- Create Header Row ---
   const headerLabel = document.createElement('div');
